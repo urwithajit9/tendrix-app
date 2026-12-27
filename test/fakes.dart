@@ -21,6 +21,13 @@ class FakeCanopy {
   FakeCanopy({this.sites = const []});
 
   final List<Map<String, Object?>> sites;
+
+  /// What a command turns into, one answer per time it is asked for.
+  List<Map<String, Object?>> results = [];
+  List<Map<String, Object?>> points = [];
+  List<Map<String, Object?>> events = [];
+  Map<String, Object?>? lastBody;
+  Uri? lastReadings;
   final List<String> calls = [];
   bool offline = false;
   int? failWith;
@@ -33,6 +40,7 @@ class FakeCanopy {
     base: Uri.parse('http://canopy.test'),
     store: store,
     client: MockClient(_handle),
+    askEvery: const Duration(milliseconds: 1),
   );
 
   void expireAccess() => access = 'expired-at-canopy';
@@ -79,11 +87,100 @@ class FakeCanopy {
       case '/v1/auth/logout':
         access = refresh = 'revoked';
         return http.Response('', 204);
-      case '/v1/sites':
-        return r.headers['authorization'] == 'Bearer $access'
-            ? _json(200, sites)
-            : _json(401, {'title': 'Not signed in'});
+    }
+    if (r.headers['authorization'] != 'Bearer $access') {
+      return _json(401, {'title': 'Not signed in'});
+    }
+    return _signedIn(r, body);
+  }
+
+  http.Response _signedIn(http.Request r, Map<Object?, Object?> body) {
+    final path = r.url.pathSegments.skip(1).toList();
+    switch ((r.method, path)) {
+      case ('GET', ['sites']):
+        return _json(200, sites);
+      case ('GET', ['sites', final id]):
+        final site = sites.where((s) => s['id'] == id).firstOrNull;
+        return site == null ? _json(404, {}) : _json(200, site);
+      case ('GET', ['almanac']):
+        return _json(200, [
+          {
+            'key': 'basil',
+            'name': 'Basil',
+            'moisture_low': 40.0,
+            'moisture_high': 70.0,
+          },
+        ]);
+      case ('GET', ['sites', _, 'readings']):
+        lastReadings = r.url;
+        return _json(200, points);
+      case ('GET', ['sites', _, 'events']):
+        return _json(200, events);
+      case ('GET', ['commands', 'c1']):
+        return _json(
+          200,
+          results.length > 1 ? results.removeAt(0) : results[0],
+        );
+      case ('POST' || 'PUT', ['sites', _, ...]):
+        lastBody = body.cast();
+        return _json(202, {'command_id': 'c1', 'at': 0});
     }
     return http.Response('', 404);
   }
 }
+
+Map<String, Object?> zoneJson({
+  int id = 1,
+  String name = 'Basil pot',
+  String mode = 'ask',
+  double? pct = 50,
+  bool stale = false,
+  Map<String, Object?> state = const {},
+  Map<String, Object?> more = const {},
+}) => {
+  'id': id,
+  'name': name,
+  'profile_key': 'basil',
+  'valve': id,
+  'mode': mode,
+  'fallback': true,
+  'sensor_ids': [id],
+  'state': {
+    'moisture_pct': pct,
+    'moisture_at': 1000,
+    'moisture_stale': stale,
+    'watering_now': false,
+    'in_cycle': false,
+    'approved': false,
+    'watered_today_s': 120,
+    'last_watering_end': null,
+    ...state,
+  },
+  ...more,
+};
+
+Map<String, Object?> siteJson({
+  List<Map<String, Object?>> zones = const [],
+  Map<String, Object?> safety = const {},
+  Map<String, Object?> more = const {},
+}) => {
+  'id': 's1',
+  'name': 'Balcony',
+  'hold_until': null,
+  'away': false,
+  'zones': zones,
+  'devices': <Object?>[],
+  'safety': {
+    'locked_out': null,
+    'faulted_valves': <int>[],
+    'at': 1000,
+    ...safety,
+  },
+  ...more,
+};
+
+Map<String, Object?> eventJson(int at, String kind, Object? body) => {
+  'at': at,
+  'kind': kind,
+  'body_b64': base64.encode(utf8.encode(jsonEncode(body))),
+};
