@@ -167,5 +167,278 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "lockedAtSensor": "Leak sensor {sensor}",
+  "@lockedAtSensor": {
+    "placeholders": {
+      "sensor": {
+        "type": "int"
+      }
+    }
+  },
+  "lockedAtValve": "Valve {valve}",
+  "@lockedAtValve": {
+    "placeholders": {
+      "valve": {
+        "type": "int"
+      }
+    }
+  },
+  "lockedAtZone": "Zone: {zone}",
+  "@lockedAtZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "checkFirst": "Before watering can start again",
+  "lockedFixed": "I've fixed it",
+  "lockedShowZones": "Show my zones",
+  "lockedOpen": "What to check",
+  "resultReset": "Watering is allowed again.",
+  "checkLeakFound": "I found where the water came from",
+  "checkSensorDry": "The leak sensor is dry",
+  "checkFittings": "Every pipe and fitting is tight",
+  "checkValvesClose": "No water runs while the valves are closed",
+  "checkNoTap": "Nobody was using water from the same pipe",
+  "checkSupplyOpen": "The water supply is open",
+  "checkPipeClear": "The pipe is not blocked or loose",
+  "checkValveWired": "The valve is connected",
+  "checkNothingWet": "Nothing is wet that should be dry",
+  "checkHubSteady": "The hub has power and is running",
+  "checkCauseGone": "The cause above is gone",
+  "alertsTitle": "Alerts",
+  "alertsEmpty": "Nothing in the last 7 days.",
+  "alertGoneZone": "a removed zone",
+  "alertCleared": "The safety stop was cleared",
+  "alertSuggested": "{zone} needs water",
+  "@alertSuggested": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDry": "{zone} is too dry",
+  "@alertDry": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertWaterlogged": "{zone} is too wet",
+  "@alertWaterlogged": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertNoReading": "{zone} has no reading",
+  "@alertNoReading": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStale": "The sensor of {zone} stopped reporting",
+  "@alertStale": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDailyLimit": "{zone} has had its limit of water for the day",
+  "@alertDailyLimit": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertBlocked": "{zone} could not be watered",
+  "@alertBlocked": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertFallback": "{zone} was watered on the careful schedule, without a reading",
+  "@alertFallback": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "approveZone": "OK, water {zone}",
+  "@approveZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesTitle": "Devices",
+  "devicesEmpty": "No devices yet.",
+  "deviceOnline": "Online",
+  "deviceOffline": "Offline",
+  "neverSeen": "Never heard from",
+  "lastSeen": "Last heard from {when}",
+  "@lastSeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "battery": "Battery {volts} V",
+  "@battery": {
+    "placeholders": {
+      "volts": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryLow": "Battery low: {volts} V. Charge or replace it soon",
+  "@batteryLow": {
+    "placeholders": {
+      "volts": {
+        "type": "String"
+      }
+    }
+  },
+  "signal": "Signal {dbm} dBm",
+  "@signal": {
+    "placeholders": {
+      "dbm": {
+        "type": "int"
+      }
+    }
+  },
+  "signalWeak": "Weak signal: {dbm} dBm. Move it closer to the hub",
+  "@signalWeak": {
+    "placeholders": {
+      "dbm": {
+        "type": "int"
+      }
+    }
+  },
+  "firmware": "Firmware {version}",
+  "@firmware": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "tankLevel": "Tank: {pct} %",
+  "@tankLevel": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "tankDays": "{days, plural, =0{Less than a day of water left} =1{About 1 day of water left} other{About {days} days of water left}}",
+  "@tankDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "hold": "Stop all watering",
+  "holdDay": "Stop for 24 hours",
+  "resume": "Allow watering again",
+  "resultHeld": "Stopped. Nothing is watered.",
+  "resultResumed": "Watering is allowed again.",
+  "resultAway": "Changed.",
+  "away": "Away mode",
+  "awayHelp": "Repeats an open alert every 2 hours instead of every 6.",
+  "membersTitle": "People",
+  "membersOwnerOnly": "Only an owner of this site can see and change who may use it.",
+  "roleOwner": "Owner",
+  "roleMember": "Member",
+  "roleGuest": "Guest",
+  "roleOwnerHelp": "Can change everything, people included.",
+  "roleMemberHelp": "Can water and change how zones are watered.",
+  "roleGuestHelp": "Can water, approve and stop watering.",
+  "memberUntil": "until {day}",
+  "@memberUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemove": "Remove {email}",
+  "@memberRemove": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoveAsk": "Remove {email} from this site?",
+  "@memberRemoveAsk": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Removed.",
+  "memberLastOwner": "The last owner cannot be removed.",
+  "inviteTitle": "Add somebody",
+  "guestNoEnd": "No end date. Choose one",
+  "invite": "Add",
+  "inviteSent": "Done. If this address has a Tendrix account, it can use this site now.",
+  "hubTitle": "Hub at home",
+  "hubHelp": "Works without the internet when you are at home.",
+  "hubSteps": "On the hub, run: trowel pair. It shows a token and the certificate's fingerprint.",
+  "hubAddress": "The hub's address",
+  "hubAddressHelp": "For example 192.168.1.20. Your router's list of devices shows it.",
+  "hubToken": "Token",
+  "hubLook": "Find the hub",
+  "hubNotFound": "No Tendrix hub answers there. Check the address and that this phone is on the home network.",
+  "hubCompare": "Is this the fingerprint that the hub shows? If not, this is not your hub.",
+  "hubSame": "It is the same. Connect",
+  "hubTokenWrong": "The hub does not accept this token.",
+  "hubConnected": "Connected.",
+  "hubPaired": "This phone uses the hub at {address} when it is at home.",
+  "@hubPaired": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "hubForget": "Forget this hub",
+  "wizardTitle": "Add a zone",
+  "wizardPlant": "Choose the plant",
+  "wizardName": "Name",
+  "wizardSensor": "Soil sensor number",
+  "wizardSensorHelp": "The number the sensor reports under. The zone gets the same number.",
+  "wizardValve": "Valve number",
+  "wizardValveHelp": "The output of the valve controller that this zone's pipe is on.",
+  "wizardCreate": "Create the zone",
+  "wizardCreated": "The zone is created. It only watches until you choose otherwise below.",
+  "wizardTestHelp": "Test it: the valve opens for 30 seconds. Go and look whether water comes out at the plant.",
+  "wizardTest": "Open the valve for 30 seconds",
+  "wizardTesting": "The valve is open. Checking the flow…",
+  "wizardFlow": "Water is flowing.",
+  "wizardNoFlow": "The flow meter saw no water. Check the supply, the pipe and the valve's number.",
+  "wizardNoMeter": "No flow meter has reported. Did you see water?",
+  "wizardDone": "Finish",
+  "plantSearch": "Search plants",
+  "plantNone": "No plant with that name."
 }

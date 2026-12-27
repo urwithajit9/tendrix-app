@@ -94,17 +94,42 @@ void main() {
     expect(site.zones.single.mode, ZoneMode.watch);
     expect(site.zones.single.state.moistureStale, isTrue);
     expect((await canopy.sites()).single.zones, isEmpty);
-    await canopy.almanac();
+    expect((await canopy.profiles(id)).length, greaterThan(30));
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     for (final hourly in [true, false]) {
       expect(
-        await canopy.moisture(id, 1, from: now - 60, to: now, hourly: hourly),
+        await canopy.readings(
+          id,
+          1,
+          ReadingKind.moisture,
+          from: now - 60,
+          to: now,
+          hourly: hourly,
+        ),
         isEmpty,
       );
     }
     final audit = await canopy.events(id, from: now - 600, to: now + 5);
     expect(audit.map((e) => e.kind), contains('zone_created'));
     expect(audit.firstWhere((e) => e.kind == 'zone_created').body, isNotEmpty);
+
+    // The hub here knows none of this, so nothing may read as done.
+    expect((await canopy.hold(id)).status, CommandStatus.pending);
+    expect(
+      (await canopy.setAway(id, away: true)).status,
+      CommandStatus.pending,
+    );
+    expect((await canopy.resetLockout(id)).status, CommandStatus.pending);
+    expect((await canopy.site(id)).holdUntil, isNull);
+    expect((await canopy.members(id)).single.role, Role.owner);
+    await canopy.createZone(
+      id,
+      id: 2,
+      name: 'Mint',
+      profileKey: 'mint',
+      valve: 2,
+    );
+    expect((await canopy.site(id)).zones, hasLength(2));
 
     // No hub is there to answer, and the app must not say that it watered.
     final result = await canopy.water(id, 1, const Duration(minutes: 1));

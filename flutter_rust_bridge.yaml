@@ -1,0 +1,8 @@
+# After a change to rust/src/api.rs, with the same version as in pubspec.yaml:
+#   cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+#   flutter_rust_bridge_codegen generate
+rust_input: crate::api
+rust_root: rust
+dart_output: lib/src/rust
+web: false
+add_mod_to_lib: false

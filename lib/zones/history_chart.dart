@@ -49,9 +49,10 @@ final historyProvider = FutureProvider.autoDispose
       final to = ref.watch(nowProvider)().millisecondsSinceEpoch ~/ 1000;
       final from = to - q.range.days * 86400;
       final (points, closed) = await (
-        canopy.moisture(
+        canopy.readings(
           q.site,
           q.sensor,
+          ReadingKind.moisture,
           from: from,
           to: to,
           hourly: q.range != HistoryRange.day,

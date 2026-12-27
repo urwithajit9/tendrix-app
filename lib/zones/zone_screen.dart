@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/canopy.dart';
-import '../auth/session.dart';
 import '../l10n/app_localizations.dart';
+import '../sites/ask.dart';
 import '../sites/site_data.dart';
 import '../sites/site_screen.dart';
 import 'history_chart.dart';
@@ -23,7 +23,7 @@ class ZoneScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = Strings.of(context);
     final loaded = ref.watch(siteProvider(siteId));
-    final profiles = ref.watch(almanacProvider).value ?? const {};
+    final profiles = ref.watch(profilesProvider(siteId)).value ?? const {};
     final now = ref.watch(nowProvider)();
     return Scaffold(
       appBar: AppBar(title: Text(_find(loaded.value, zoneId)?.name ?? '')),
@@ -74,39 +74,18 @@ class ZoneControls extends ConsumerStatefulWidget {
   ConsumerState<ZoneControls> createState() => _ZoneControlsState();
 }
 
-class _ZoneControlsState extends ConsumerState<ZoneControls> {
+class _ZoneControlsState extends ConsumerState<ZoneControls>
+    with AsksHub<ZoneControls> {
   double _minutes = 5;
-  bool _busy = false;
-  String? _said;
 
-  /// Asks the hub and shows what it really did, never a guess (APP-021).
   Future<void> _ask(
-    Future<CommandResult> Function(Canopy, String site, int zone) ask,
+    Future<CommandResult> Function(Canopy, String site, int zone) command,
     String done,
-  ) async {
-    final s = Strings.of(context);
-    setState(() {
-      _busy = true;
-      _said = s.asking;
-    });
-    String said;
-    try {
-      final canopy = ref.read(canopyProvider);
-      said = resultText(
-        s,
-        await ask(canopy, widget.site.id, widget.zone.id),
-        done,
-      );
-    } on Exception catch (e) {
-      said = siteErrorText(s, e);
-    }
-    if (!mounted) return;
-    ref.invalidate(siteProvider(widget.site.id));
-    setState(() {
-      _busy = false;
-      _said = said;
-    });
-  }
+  ) => ask(
+    widget.site.id,
+    (c) => command(c, widget.site.id, widget.zone.id),
+    done,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -119,12 +98,10 @@ class _ZoneControlsState extends ConsumerState<ZoneControls> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        // Above the buttons, so that it is seen without scrolling to it.
-        if (_said case final said?)
-          Semantics(liveRegion: true, child: Text(said)),
+        answer,
         if (needsOk)
           FilledButton(
-            onPressed: _busy
+            onPressed: busy
                 ? null
                 : () => _ask((c, s, z) => c.approve(s, z), s.resultApproved),
             child: Text(s.approve),
@@ -138,10 +115,10 @@ class _ZoneControlsState extends ConsumerState<ZoneControls> {
           divisions: 14,
           label: s.waterFor(minutes),
           semanticFormatterCallback: (v) => s.waterFor(v.round()),
-          onChanged: _busy ? null : (v) => setState(() => _minutes = v),
+          onChanged: busy ? null : (v) => setState(() => _minutes = v),
         ),
         FilledButton.tonal(
-          onPressed: _busy
+          onPressed: busy
               ? null
               : () => _ask(
                   (c, s, z) => c.water(s, z, Duration(minutes: minutes)),
@@ -151,29 +128,51 @@ class _ZoneControlsState extends ConsumerState<ZoneControls> {
         ),
         const SizedBox(height: 8),
         Text(s.modeTitle, style: Theme.of(context).textTheme.titleMedium),
-        RadioGroup<ZoneMode>(
-          groupValue: zone.mode,
-          onChanged: (mode) {
-            if (_busy || mode == null || mode == zone.mode) return;
-            _ask((c, s, z) => c.setMode(s, z, mode), s.resultMode);
-          },
-          child: Column(
-            children: [
-              for (final (mode, name, help) in [
-                (ZoneMode.watch, s.modeWatch, s.modeWatchHelp),
-                (ZoneMode.ask, s.modeAsk, s.modeAskHelp),
-                (ZoneMode.auto, s.modeAuto, s.modeAutoHelp),
-              ])
-                RadioListTile(
-                  value: mode,
-                  enabled: !_busy,
-                  title: Text(name),
-                  subtitle: Text(help),
-                ),
-            ],
-          ),
+        ModeChoice(
+          value: zone.mode,
+          onChanged: busy
+              ? null
+              : (mode) {
+                  if (mode == zone.mode) return;
+                  _ask((c, s, z) => c.setMode(s, z, mode), s.resultMode);
+                },
         ),
       ],
+    );
+  }
+}
+
+/// Watch, Ask or Auto, each with what it means.
+class ModeChoice extends StatelessWidget {
+  const ModeChoice({required this.value, required this.onChanged, super.key});
+  final ZoneMode value;
+
+  /// Null while it cannot be changed.
+  final void Function(ZoneMode)? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return RadioGroup<ZoneMode>(
+      groupValue: value,
+      onChanged: (mode) {
+        if (mode != null) onChanged?.call(mode);
+      },
+      child: Column(
+        children: [
+          for (final (mode, name, help) in [
+            (ZoneMode.watch, s.modeWatch, s.modeWatchHelp),
+            (ZoneMode.ask, s.modeAsk, s.modeAskHelp),
+            (ZoneMode.auto, s.modeAuto, s.modeAutoHelp),
+          ])
+            RadioListTile(
+              value: mode,
+              enabled: onChanged != null,
+              title: Text(name),
+              subtitle: Text(help),
+            ),
+        ],
+      ),
     );
   }
 }

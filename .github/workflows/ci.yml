@@ -23,6 +23,13 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --set-exit-if-changed lib test
       - run: flutter analyze
+      # test/seed_test.dart calls the Rust library (P4-T01).
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo build --locked
+        working-directory: rust
       - run: flutter test
 
   rust:
