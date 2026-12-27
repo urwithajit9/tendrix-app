@@ -44,3 +44,7 @@ Flutter (iOS 16+, Android 10+), Riverpod, go_router, `flutter_rust_bridge`. Spec
 ## Shared code
 
 `rust/` depends on `tendrix-seed` from the main repository by tag (`core-vX.Y.Z`). Genome Dart types are generated from `genome/` at the same tag. Set `CARGO_NET_GIT_FETCH_WITH_CLI=true` for the private git dependency.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
