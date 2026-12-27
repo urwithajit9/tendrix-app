@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../api/canopy.dart';
+import '../hub/hub.dart';
 
 class SecureTokenStore implements TokenStore {
   const SecureTokenStore();
@@ -25,6 +26,19 @@ class SecureTokenStore implements TokenStore {
       : _storage.write(key: _key, value: token);
 }
 
+class SecureHubStore implements HubStore {
+  const SecureHubStore();
+  static const _key = 'hubs';
+
+  @override
+  Future<List<HubLink>> read() async =>
+      decodeHubs(await SecureTokenStore._storage.read(key: _key));
+
+  @override
+  Future<void> write(List<HubLink> hubs) =>
+      SecureTokenStore._storage.write(key: _key, value: encodeHubs(hubs));
+}
+
 final canopyProvider = Provider<Canopy>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
@@ -38,6 +52,7 @@ final canopyProvider = Provider<Canopy>((ref) {
       release: kReleaseMode,
     ),
     store: const SecureTokenStore(),
+    hubStore: const SecureHubStore(),
     client: client,
   );
 });

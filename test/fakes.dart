@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:tendrix_app/api/canopy.dart';
+import 'package:tendrix_app/hub/hub.dart';
 
 class MemoryStore implements TokenStore {
   MemoryStore([this.token]);
@@ -13,6 +14,57 @@ class MemoryStore implements TokenStore {
 
   @override
   Future<void> write(String? value) async => token = value;
+}
+
+class MemoryHubs implements HubStore {
+  MemoryHubs([this.hubs = const []]);
+  List<HubLink> hubs;
+
+  @override
+  Future<List<HubLink>> read() async => hubs;
+
+  @override
+  Future<void> write(List<HubLink> value) async => hubs = value;
+}
+
+const hubLink = HubLink(
+  site: 's1',
+  name: 'Balcony',
+  hubSite: 'home',
+  address: 'hub.test',
+  token: 'hub-token',
+  pin: 'AB:CD',
+);
+
+/// A hub's local API. It knows the site by its own id (HUB-062).
+class FakeHub {
+  final List<String> calls = [];
+  bool away = false;
+
+  /// Takes a command and is gone before it can answer.
+  bool dropsCommands = false;
+  Map<String, Object?> site = {...siteJson(), 'id': 'home', 'name': 'home'};
+
+  http.Client client(String pin) => MockClient((r) async {
+    calls.add('${r.method} ${r.url}');
+    if (away) throw http.ClientException('no route');
+    if (r.headers['authorization'] != 'Bearer hub-token') {
+      return http.Response('{}', 401);
+    }
+    if (r.method != 'GET') {
+      if (dropsCommands) throw http.ClientException('reset');
+      return http.Response('{"command_id":"h1"}', 202);
+    }
+    return switch (r.url.path) {
+      '/local/v1/sites/home' => http.Response(jsonEncode(site), 200),
+      '/local/v1/commands/h1' => http.Response('{"status":"done"}', 200),
+      '/local/v1/sites/home/readings' => http.Response(
+        '[{"at":1,"value":42}]',
+        200,
+      ),
+      _ => http.Response('{}', 404),
+    };
+  });
 }
 
 /// Canopy as far as the app can tell: rotating refresh tokens that end the
@@ -36,11 +88,16 @@ class FakeCanopy {
   String refresh = 'none';
   Duration refreshDelay = Duration.zero;
 
-  Canopy client(TokenStore store) => Canopy(
+  /// The people of a site; null refuses, as Canopy does to who is no owner.
+  List<Map<String, Object?>>? members = [];
+
+  Canopy client(TokenStore store, {HubStore? hubs, FakeHub? hub}) => Canopy(
     base: Uri.parse('http://canopy.test'),
     store: store,
     client: MockClient(_handle),
     askEvery: const Duration(milliseconds: 1),
+    hubStore: hubs,
+    hubClient: (hub ?? FakeHub()).client,
   );
 
   void expireAccess() => access = 'expired-at-canopy';
@@ -102,7 +159,7 @@ class FakeCanopy {
       case ('GET', ['sites', final id]):
         final site = sites.where((s) => s['id'] == id).firstOrNull;
         return site == null ? _json(404, {}) : _json(200, site);
-      case ('GET', ['almanac']):
+      case ('GET', ['sites', _, 'profiles']):
         return _json(200, [
           {
             'key': 'basil',
@@ -110,18 +167,33 @@ class FakeCanopy {
             'moisture_low': 40.0,
             'moisture_high': 70.0,
           },
+          {
+            'key': 'mint',
+            'name': 'Mint',
+            'moisture_low': 50.0,
+            'moisture_high': 80.0,
+          },
         ]);
       case ('GET', ['sites', _, 'readings']):
         lastReadings = r.url;
         return _json(200, points);
       case ('GET', ['sites', _, 'events']):
         return _json(200, events);
+      case (_, ['sites', _, 'members', ...]):
+        if (members == null) return _json(403, {});
+        if (r.method == 'GET') return _json(200, members!);
+        if (r.method == 'POST') lastBody = body.cast();
+        if (r.method == 'DELETE' && members!.length == 1) return _json(409, {});
+        return http.Response('', 204);
+      case ('POST', ['sites', _, 'zones']):
+        lastBody = body.cast();
+        return _json(201, {});
       case ('GET', ['commands', 'c1']):
         return _json(
           200,
           results.length > 1 ? results.removeAt(0) : results[0],
         );
-      case ('POST' || 'PUT', ['sites', _, ...]):
+      case ('POST' || 'PUT' || 'DELETE', ['sites', _, ...]):
         lastBody = body.cast();
         return _json(202, {'command_id': 'c1', 'at': 0});
     }

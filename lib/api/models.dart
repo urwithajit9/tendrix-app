@@ -152,6 +152,9 @@ class Alarm {
   final String kind;
   final int? sensor;
   final int? valve;
+
+  bool sameAs(Alarm other) =>
+      kind == other.kind && sensor == other.sensor && valve == other.valve;
 }
 
 class Device {
@@ -207,6 +210,43 @@ class Profile {
   final String name;
   final double low;
   final double high;
+}
+
+/// What a sensor measures: its number at Canopy, its name at the hub.
+enum ReadingKind {
+  moisture(1, 'moisture'),
+  flow(7, 'flow'),
+  tank(8, 'tank_level');
+
+  const ReadingKind(this.canopy, this.hub);
+  final int canopy;
+  final String hub;
+}
+
+/// The hub's flow meter and tank report under this number.
+const hubSensor = 0;
+
+enum Role { owner, member, guest }
+
+class Member {
+  const Member({
+    required this.account,
+    required this.email,
+    required this.role,
+    this.expiresAt,
+  });
+
+  factory Member.fromJson(Json json) => Member(
+    account: json['account_id']! as String,
+    email: json['email']! as String,
+    role: Role.values.byName(json['role']! as String),
+    expiresAt: _int(json['expires_at']),
+  );
+
+  final String account;
+  final String email;
+  final Role role;
+  final int? expiresAt;
 }
 
 class Point {

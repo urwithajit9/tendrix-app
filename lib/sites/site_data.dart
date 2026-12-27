@@ -15,10 +15,12 @@ final siteProvider = FutureProvider.autoDispose.family<Site, String>((ref, id) {
   return ref.watch(canopyProvider).site(id);
 }, retry: (_, _) => null);
 
-/// The Almanac by profile key. It changes with a release, not by the minute, so
-/// it is kept; Riverpod asks again by itself when it cannot be loaded.
-final almanacProvider = FutureProvider<Map<String, Profile>>((ref) async {
-  // Another person's session must not inherit a failure to load.
-  ref.watch(sessionProvider);
-  return {for (final p in await ref.watch(canopyProvider).almanac()) p.key: p};
-});
+/// What each plant wants at a site, by profile key: the Almanac with the
+/// owner's changes. Riverpod asks again by itself when it cannot be loaded.
+final profilesProvider = FutureProvider.autoDispose
+    .family<Map<String, Profile>, String>(
+      (ref, site) async => {
+        for (final p in await ref.watch(canopyProvider).profiles(site))
+          p.key: p,
+      },
+    );

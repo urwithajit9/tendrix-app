@@ -6,35 +6,81 @@ import '../api/canopy.dart';
 import '../l10n/app_localizations.dart';
 import '../zones/texts.dart';
 import '../zones/zone_status.dart';
+import 'lockout_screen.dart';
 import 'site_data.dart';
 
 /// Home: every zone of a site, and what is holding it back (APP-006).
-class SiteScreen extends ConsumerWidget {
+class SiteScreen extends ConsumerStatefulWidget {
   const SiteScreen(this.id, {super.key});
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SiteScreen> createState() => _SiteScreenState();
+}
+
+class _SiteScreenState extends ConsumerState<SiteScreen> {
+  /// The lockout somebody chose to look past, to see the zones.
+  Alarm? _closed;
+
+  @override
+  Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final id = widget.id;
     final loaded = ref.watch(siteProvider(id));
-    final profiles = ref.watch(almanacProvider).value ?? const {};
+    final profiles = ref.watch(profilesProvider(id)).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: Text(loaded.value?.name ?? '')),
+      appBar: AppBar(
+        title: Text(loaded.value?.name ?? ''),
+        actions: [
+          for (final (icon, name, path) in [
+            (Icons.notifications, s.alertsTitle, 'alerts'),
+            (Icons.sensors, s.devicesTitle, 'devices'),
+            (Icons.settings, s.settingsTitle, 'settings'),
+          ])
+            IconButton(
+              icon: Icon(icon),
+              tooltip: name,
+              onPressed: () => context.go('/sites/$id/$path'),
+            ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(siteProvider(id).future),
         child: SiteBody(
           loaded: loaded,
           onRetry: () => ref.invalidate(siteProvider(id)),
-          builder: (site) => [
-            SiteBanners(site),
-            if (site.zones.isEmpty) ListTile(title: Text(s.zonesEmpty)),
-            for (final zone in site.zones)
-              ZoneCard(
-                site: site,
-                zone: zone,
-                profile: profiles[zone.profileKey],
+          builder: (site) {
+            final alarm = site.safety.lockedOut;
+            if (alarm != null && !(_closed?.sameAs(alarm) ?? false)) {
+              return [
+                LockoutPanel(
+                  site,
+                  alarm,
+                  onClose: () => setState(() => _closed = alarm),
+                ),
+              ];
+            }
+            return [
+              SiteBanners(site),
+              if (alarm != null)
+                TextButton(
+                  onPressed: () => setState(() => _closed = null),
+                  child: Text(s.lockedOpen),
+                ),
+              if (site.zones.isEmpty) ListTile(title: Text(s.zonesEmpty)),
+              for (final zone in site.zones)
+                ZoneCard(
+                  site: site,
+                  zone: zone,
+                  profile: profiles[zone.profileKey],
+                ),
+              TextButton.icon(
+                icon: const Icon(Icons.add),
+                onPressed: () => context.go('/sites/$id/add-zone'),
+                label: Text(s.wizardTitle),
               ),
-          ],
+            ];
+          },
         ),
       ),
     );

@@ -5,9 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'auth/auth_screens.dart';
 import 'auth/session.dart';
 import 'l10n/app_localizations.dart';
+import 'settings/hub_screen.dart';
+import 'settings/members_screen.dart';
+import 'settings/settings_screen.dart';
+import 'sites/alerts_screen.dart';
+import 'sites/devices_screen.dart';
 import 'sites/site_screen.dart';
 import 'sites/sites_screen.dart';
 import 'zones/zone_screen.dart';
+import 'zones/zone_wizard.dart';
 
 const _signingIn = {'/sign-in', '/register', '/reset'};
 
@@ -36,6 +42,33 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 _SignedIn(SiteScreen(state.pathParameters['site']!)),
             routes: [
+              for (final (path, screen) in <(String, Widget Function(String))>[
+                ('alerts', AlertsScreen.new),
+                ('devices', DevicesScreen.new),
+                ('add-zone', ZoneWizard.new),
+              ])
+                GoRoute(
+                  path: path,
+                  builder: (_, state) =>
+                      _SignedIn(screen(state.pathParameters['site']!)),
+                ),
+              GoRoute(
+                path: 'settings',
+                builder: (_, state) =>
+                    _SignedIn(SettingsScreen(state.pathParameters['site']!)),
+                routes: [
+                  GoRoute(
+                    path: 'members',
+                    builder: (_, state) =>
+                        _SignedIn(MembersScreen(state.pathParameters['site']!)),
+                  ),
+                  GoRoute(
+                    path: 'hub',
+                    builder: (_, state) =>
+                        _SignedIn(HubScreen(state.pathParameters['site']!)),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: r'zones/:zone(\d+)',
                 builder: (_, state) => _SignedIn(
