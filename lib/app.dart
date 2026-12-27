@@ -5,7 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'auth/auth_screens.dart';
 import 'auth/session.dart';
 import 'l10n/app_localizations.dart';
+import 'sites/site_screen.dart';
 import 'sites/sites_screen.dart';
+import 'zones/zone_screen.dart';
+
+const _signingIn = {'/sign-in', '/register', '/reset'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -17,13 +21,34 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Still reading the token store: a moment, at start only.
       if (session.isLoading) return null;
       final signedIn = session.value ?? false;
-      final atSites = state.matchedLocation == '/';
-      if (!signedIn && atSites) return '/sign-in';
-      if (signedIn && !atSites) return '/';
+      final signingIn = _signingIn.contains(state.matchedLocation);
+      if (!signedIn && !signingIn) return '/sign-in';
+      if (signedIn && signingIn) return '/';
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const _Home()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const _SignedIn(SitesScreen()),
+        routes: [
+          GoRoute(
+            path: 'sites/:site',
+            builder: (_, state) =>
+                _SignedIn(SiteScreen(state.pathParameters['site']!)),
+            routes: [
+              GoRoute(
+                path: r'zones/:zone(\d+)',
+                builder: (_, state) => _SignedIn(
+                  ZoneScreen(
+                    state.pathParameters['site']!,
+                    int.parse(state.pathParameters['zone']!),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
       GoRoute(
         path: '/sign-in',
         builder: (_, _) => const AuthScreen(AuthForm.signIn, key: Key('in')),
@@ -45,15 +70,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class _Home extends ConsumerWidget {
-  const _Home();
+class _SignedIn extends ConsumerWidget {
+  const _SignedIn(this.screen);
+  final Widget screen;
 
   // Nothing is asked of Canopy until it is known that somebody is signed in.
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(sessionProvider).value ?? false
-      ? const SitesScreen()
-      : const Scaffold();
+      ref.watch(sessionProvider).value ?? false ? screen : const Scaffold();
 }
 
 class TendrixApp extends ConsumerWidget {

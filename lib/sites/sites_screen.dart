@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/canopy.dart';
@@ -12,7 +13,7 @@ final sitesProvider = FutureProvider.autoDispose<List<Site>>(
   retry: (_, _) => null,
 );
 
-/// The sites this account can see. The zone cards arrive with P4-T04.
+/// The sites this account can see.
 class SitesScreen extends ConsumerWidget {
   const SitesScreen({super.key});
 
@@ -37,7 +38,12 @@ class SitesScreen extends ConsumerWidget {
           children: switch (ref.watch(sitesProvider)) {
             AsyncData(value: []) => [ListTile(title: Text(s.sitesEmpty))],
             AsyncData(:final value) => [
-              for (final site in value) ListTile(title: Text(site.name)),
+              for (final site in value)
+                ListTile(
+                  title: Text(site.name),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/sites/${site.id}'),
+                ),
             ],
             AsyncError(:final error) => [
               ListTile(title: Text(errorText(s, error))),

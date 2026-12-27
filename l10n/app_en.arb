@@ -23,5 +23,149 @@
   "errorOther": "Something went wrong. Try again.",
   "sitesTitle": "Your sites",
   "sitesEmpty": "No sites yet.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "statusGood": "Good",
+  "statusDry": "Too dry",
+  "statusTooWet": "Too wet",
+  "statusNoReading": "No recent reading",
+  "statusNoTarget": "No target set",
+  "statusValveFault": "Valve problem",
+  "statusStopped": "Watering stopped",
+  "nextLocked": "Nothing is watered until the safety stop is cleared",
+  "nextFault": "Check this zone's valve",
+  "nextWatering": "Watering now",
+  "nextSoaking": "Letting the water soak in",
+  "nextOnHold": "On hold",
+  "nextApproved": "Approved: waters soon",
+  "nextNeedsOk": "Waiting for your OK to water",
+  "nextYouDecide": "Needs water. It is up to you",
+  "nextWaterSoon": "Waters at the next allowed time",
+  "nextFallback": "Waters a little on a careful schedule",
+  "nextWaitForReading": "Not watered automatically without a reading",
+  "nextNone": "No watering needed",
+  "moisturePct": "{pct} %",
+  "@moisturePct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "moistureUnknown": "–",
+  "zonesEmpty": "No zones yet.",
+  "bannerHold": "On hold. Nothing is watered until somebody resumes.",
+  "bannerHoldUntil": "On hold until {when}.",
+  "@bannerHoldUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerAway": "Away mode is on.",
+  "bannerSafetyUnknown": "The hub has not reported its safety state yet.",
+  "bannerOld": "Cannot reach Tendrix. This may be out of date.",
+  "lockedTitle": "Watering stopped for safety",
+  "alarmLeak": "A leak sensor is wet.",
+  "alarmUnexpectedFlow": "Water was flowing while every valve was closed.",
+  "alarmNoFlow": "A valve opened but no water flowed.",
+  "alarmTankLow": "The tank is almost empty.",
+  "alarmEngineSilent": "The hub's watering rules stopped answering.",
+  "alarmFrost": "It is freezing.",
+  "alarmStemUnreachable": "A valve controller stopped answering.",
+  "alarmGuardOffline": "A leak sensor stopped reporting.",
+  "alarmStateLost": "The hub lost its safety record.",
+  "alarmOther": "The hub reported a safety problem.",
+  "range24h": "24 h",
+  "range7d": "7 days",
+  "range30d": "30 days",
+  "chartEmpty": "No readings in this time.",
+  "chartSummary": "Moisture: lowest {low} %, highest {high} %, latest {last} %. {waterings, plural, =0{No watering.} =1{Watered once.} other{Watered {waterings} times.}}",
+  "@chartSummary": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "waterings": {
+        "type": "int"
+      }
+    }
+  },
+  "chartTarget": "Target {low}–{high} %",
+  "@chartTarget": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      }
+    }
+  },
+  "lastWatered": "Last watered {when}",
+  "@lastWatered": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "neverWatered": "Not watered yet",
+  "wateredToday": "Watered today: {minutes} min",
+  "@wateredToday": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "waterNow": "Water now",
+  "waterFor": "Water for {minutes} min",
+  "@waterFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "approve": "OK, water it",
+  "modeTitle": "Who decides",
+  "modeWatch": "Watch",
+  "modeAsk": "Ask",
+  "modeAuto": "Auto",
+  "modeWatchHelp": "Tells you when a plant is thirsty. You water it.",
+  "modeAskHelp": "Asks you before it waters.",
+  "modeAutoHelp": "Waters by itself within the safety limits.",
+  "asking": "Asking the hub…",
+  "resultWatering": "The valve is open.",
+  "resultApproved": "Approved. It waters at the next allowed time.",
+  "resultMode": "Changed.",
+  "resultNoAnswer": "The hub has not answered, so it is not known whether this happened. Check before you ask again.",
+  "errorNotAllowed": "You are not allowed to do that on this site.",
+  "rejectLockout": "Not done: watering is stopped for safety.",
+  "rejectBusy": "Not done: another zone is being watered. Try again when it finishes.",
+  "rejectDailyLimit": "Not done: this zone has had its limit of water for today.",
+  "rejectFrost": "Not done: it is freezing.",
+  "rejectTankLow": "Not done: the tank is almost empty.",
+  "rejectTankUnknown": "Not done: the tank level is not known.",
+  "rejectAlreadyOpen": "It is already being watered.",
+  "rejectValveFault": "Not done: the valve has a fault. Check it first.",
+  "rejectValveUnreachable": "Not done: the valve controller does not answer. Check its power.",
+  "rejectLeakSensingOffline": "Not done: no leak sensor is reporting, so watering is not safe.",
+  "rejectUnknownZone": "Not done: the hub does not know this zone.",
+  "rejectNotDelivered": "Not done: the hub could not pass this on. Try again.",
+  "rejectOther": "Not done: the hub refused it ({reason}).",
+  "@rejectOther": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }
